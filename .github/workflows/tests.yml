@@ -20,73 +20,147 @@ jobs:
     name: Check for GitLeaks
     runs-on: ubuntu-24.04
     steps:
-      - {uses: actions/checkout@v4, with: {fetch-depth: 0}}
-      - uses: gacts/gitleaks@9d471d3bda7ee95b6fa416fdfe7e87cf393554d5 # v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: {fetch-depth: 0}
+      - uses: gacts/gitleaks@1a456184353648d3c8ccab6453fee4355b53759b # v1
 
-  golangci-lint:
+  chart-lint:
+    name: Lint the chart
+    runs-on: ubuntu-24.04
+    defaults: {run: {working-directory: ./deploy/helm}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
+      - run: helm dependency update .
+      - run: helm template . > /dev/null
+      - run: helm lint --strict .
+
+  go-lint:
     name: Run golangci-lint
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
-      - {uses: actions/setup-go@v6, with: {go-version-file: go.mod}}
-      - uses: golangci/golangci-lint-action@1e7e51e771db61008b38414a730f564565cf7c20 # v9
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with: {go-version-file: go.mod}
+      - run: go generate ./...
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
+        with:
+          # renovate: source=github-releases name=golangci/golangci-lint extractVersion=^(?<version>v.+)$
+          version: v2.15.0
 
   go-test:
-    name: Unit tests
+    name: Run unit tests
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
-      - {uses: actions/setup-go@v6, with: {go-version-file: go.mod}}
-      - run: go test -race ./...
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with: {go-version-file: go.mod}
+      - run: go generate -skip readme ./...
+      - run: go test -race -covermode=atomic ./...
 
-  build:
-    name: Build for ${{ matrix.os }} (${{ matrix.arch }})
+  go-build:
+    name: Compile the app
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        os: [linux, darwin, windows] # freebsd
-        arch: [amd64, arm64] # 386
-    needs: [golangci-lint, go-test]
+        os: [linux, darwin, windows]
+        arch: [amd64, arm64]
     steps:
-      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
-      - {uses: actions/setup-go@v6, with: {go-version-file: go.mod}}
-      - {uses: gacts/github-slug@v1, id: slug}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with: {go-version-file: go.mod}
+      - uses: gacts/github-slug@90cb2e060083838484af1bcaffe43131e7462d6d # v1
+        id: slug
+      - run: go generate -skip readme ./...
       - env:
           GOOS: ${{ matrix.os }}
           GOARCH: ${{ matrix.arch }}
           CGO_ENABLED: 0
-          LDFLAGS: -s -w -X gh.tarampamp.am/error-pages/internal/appmeta.version=${{ steps.slug.outputs.commit-hash-short }}
-        run: go build -trimpath -ldflags "$LDFLAGS" -o ./error-pages ./cmd/error-pages/
-      - if: matrix.os == 'linux' && matrix.arch == 'amd64'
-        run: ./error-pages --version && ./error-pages -h
-      - if: matrix.os == 'linux' && matrix.arch == 'amd64'
-        run: mkdir ./out && ./error-pages --log-level=debug build --index --target-dir ./out
+          LDFLAGS: -s -w -X gh.tarampamp.am/error-pages/v4/internal/appmeta.version=${{ steps.slug.outputs.commit-hash-short }}
+        run: |
+          go build -trimpath -ldflags "$LDFLAGS" -o ./error-pages ./cmd/error-pages/
+          go build -trimpath -ldflags "$LDFLAGS" -o ./builder ./cmd/builder/
       - if: matrix.os == 'linux' && matrix.arch == 'amd64'
         run: |
-          test -f ./out/index.html
-          test -f ./out/ghost/404.html
-          test -f ./out/l7/404.html
-          test -f ./out/shuffle/404.html
-          test -f ./out/noise/404.html
-          test -f ./out/hacker-terminal/404.html
-          test -f ./out/cats/404.html
-          test -f ./out/lost-in-space/404.html
-          test -f ./out/app-down/404.html
-          test -f ./out/connection/404.html
-          test -f ./out/orient/404.html
+          ./error-pages --version
+          ./error-pages -h
 
-  docker-image:
+          ./builder --version
+          ./builder -h
+
+          mkdir ./out
+          ./builder --index --target-dir ./out
+
+          test -f ./out/index.html
+          test -f ./out/app-down/404.html
+          test -f ./out/cats/404.html
+          test -f ./out/connection/404.html
+          test -f ./out/ghost/404.html
+          test -f ./out/hacker-terminal/404.html
+          test -f ./out/l7/404.html
+          test -f ./out/lost-in-space/404.html
+          test -f ./out/noise/404.html
+          test -f ./out/orient/404.html
+          test -f ./out/shuffle/404.html
+          test -f ./out/win98/404.html
+
+  build-docker-image:
     name: Build the docker image
     runs-on: ubuntu-24.04
-    needs: [golangci-lint, go-test]
+    strategy:
+      fail-fast: false
+      matrix: {target: [builder, server]}
+    needs: [go-lint, go-test]
     steps:
-      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
-      - {uses: gacts/github-slug@v1, id: slug}
-      - uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: gacts/github-slug@90cb2e060083838484af1bcaffe43131e7462d6d # v1
+        id: slug
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           file: Dockerfile
           push: false
           build-args: "APP_VERSION=${{ steps.slug.outputs.commit-hash-short }}"
-          tags: app:ci
+          tags: app-${{ matrix.target }}:ci
+          target: ${{ matrix.target }}
+          outputs: ${{ matrix.target == 'server' && format('type=docker,dest={0}/image.tar', runner.temp) || 'type=cacheonly' }}
+      - if: matrix.target == 'server'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: docker-image-server
+          path: ${{ runner.temp }}/image.tar
+          retention-days: 1
+
+  chart-install:
+    name: Install the chart (kind)
+    runs-on: ubuntu-24.04
+    needs: [chart-lint, build-docker-image]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: docker-image-server
+          path: ${{ runner.temp }}
+      - run: docker load -i ${{ runner.temp }}/image.tar
+      - uses: helm/kind-action@ef37e7f390d99f746eb8b610417061a60e82a6cc # v1
+      - run: kind load docker-image app-server:ci --name chart-testing
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
+      - name: Install the chart
+        run: |
+          helm install error-pages ./deploy/helm \
+            --set image.repository=app-server \
+            --set image.tag=ci \
+            --set config.sendSameHttpCode=true \
+            --wait --timeout 60s
+      - name: Smoke-test the deployment
+        run: |
+          kubectl run smoke-test \
+            --image=curlimages/curl:latest \
+            --restart=Never --rm -i \
+            -- sh -c '
+              curl -sf http://error-pages:8080/healthz &&
+              [ "$(curl -s -o /dev/null -w "%{http_code}" http://error-pages:8080/404)" = "404" ] &&
+              [ "$(curl -s -o /dev/null -w "%{http_code}" http://error-pages:8080/503)" = "503" ]
+            '
