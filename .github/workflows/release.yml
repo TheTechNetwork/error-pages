@@ -17,10 +17,10 @@ jobs:
         os: [linux, darwin, windows]
         arch: [amd64, arm64]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: {go-version-file: go.mod}
-      - uses: gacts/github-slug@90cb2e060083838484af1bcaffe43131e7462d6d # v1
+      - uses: gacts/github-slug@90cb2e060083838484af1bcaffe43131e7462d6d # v1.4.0
         id: slug
       - run: go generate -skip readme ./...
       - env:
@@ -37,22 +37,22 @@ jobs:
           zip "error-pages-${{ matrix.os }}-${{ matrix.arch }}.zip" "error-pages${ext}"
           tar czf "builder-${{ matrix.os }}-${{ matrix.arch }}.tar.gz" "builder${ext}"
           zip "builder-${{ matrix.os }}-${{ matrix.arch }}.zip" "builder${ext}"
-      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # v2
+      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # 2.11.5
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: error-pages-${{ matrix.os }}-${{ matrix.arch }}.tar.gz
           tag: ${{ github.ref }}
-      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # v2
+      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # 2.11.5
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: error-pages-${{ matrix.os }}-${{ matrix.arch }}.zip
           tag: ${{ github.ref }}
-      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # v2
+      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # 2.11.5
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: builder-${{ matrix.os }}-${{ matrix.arch }}.tar.gz
           tag: ${{ github.ref }}
-      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # v2
+      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # 2.11.5
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: builder-${{ matrix.os }}-${{ matrix.arch }}.zip
@@ -62,10 +62,10 @@ jobs:
     name: Build the static pages
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: {go-version-file: go.mod}
-      - uses: gacts/github-slug@90cb2e060083838484af1bcaffe43131e7462d6d # v1
+      - uses: gacts/github-slug@90cb2e060083838484af1bcaffe43131e7462d6d # v1.4.0
         id: slug
       - run: go generate -skip readme ./...
       - env:
@@ -73,7 +73,7 @@ jobs:
           LDFLAGS: -s -w -X gh.tarampamp.am/error-pages/v4/internal/appmeta.version=${{ steps.slug.outputs.version-semantic }}
         run: go build -trimpath -ldflags "$LDFLAGS" -o ./builder ./cmd/builder/
       - run: mkdir ./out && ./builder --index --target-dir ./out
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: error-pages-static
           path: out/
@@ -83,12 +83,12 @@ jobs:
         run: |
           zip -r ./../error-pages-static.zip .
           tar czf ./../error-pages-static.tar.gz .
-      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # v2
+      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # 2.11.5
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: error-pages-static.zip
           tag: ${{ github.ref }}
-      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # v2
+      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # 2.11.5
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: error-pages-static.tar.gz
@@ -99,14 +99,14 @@ jobs:
     runs-on: ubuntu-24.04
     defaults: {run: {working-directory: ./deploy/helm}}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
-      - uses: gacts/github-slug@90cb2e060083838484af1bcaffe43131e7462d6d # v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+      - uses: gacts/github-slug@90cb2e060083838484af1bcaffe43131e7462d6d # v1.4.0
         id: slug
-      - uses: mikefarah/yq@c445872bc57a912fb752f753abb620fd249f8f09 # v4
+      - uses: mikefarah/yq@c445872bc57a912fb752f753abb620fd249f8f09 # v4.55.1
         with:
           cmd: yq -i '(.version, .appVersion) = "${{ steps.slug.outputs.version-semantic }}"' ./deploy/helm/Chart.yaml
-      - uses: losisin/helm-docs-github-action@7a7a0734760b2e7f07d7d9670c5400c4b260291a # v2
+      - uses: losisin/helm-docs-github-action@7a7a0734760b2e7f07d7d9670c5400c4b260291a # v2.1.0
         with:
           chart-search-root: ./deploy/helm
           template-files: README.tpl.md
@@ -114,13 +114,13 @@ jobs:
       - run: |
           helm package .
           mv error-pages-*.tgz helm-chart.tgz
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: helm-chart
           path: deploy/helm/helm-chart.tgz
           if-no-files-found: error
           retention-days: 1
-      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # v2
+      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # 2.11.5
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: deploy/helm/helm-chart.tgz
@@ -140,7 +140,7 @@ jobs:
           out-file-path: .artifact
       - working-directory: .artifact
         run: sha256sum $(ls | grep -v checksums.txt) > checksums.txt
-      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # v2
+      - uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # 2.11.5
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: .artifact/checksums.txt
@@ -152,7 +152,7 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [build-static-pages]
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: error-pages-static
           path: .artifact
@@ -175,12 +175,12 @@ jobs:
       GHCR_IMAGE: ghcr.io/thetechnetwork/error-pages
       TARGET_PLATFORMS: linux/amd64,linux/arm/v7,linux/arm64,linux/ppc64le,linux/s390x
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: gacts/github-slug@90cb2e060083838484af1bcaffe43131e7462d6d # v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: gacts/github-slug@90cb2e060083838484af1bcaffe43131e7462d6d # v1.4.0
         id: slug
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with: {registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}'}
       - id: server-tags
         env:
@@ -206,7 +206,7 @@ jobs:
           echo "$GHCR_IMAGE:$MAJOR-builder" >> "$GITHUB_OUTPUT"
           echo "$GHCR_IMAGE:latest-builder" >> "$GITHUB_OUTPUT"
           echo 'EOF' >> "$GITHUB_OUTPUT"
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         id: push-server
         with:
           context: .
@@ -218,7 +218,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
           tags: ${{ steps.server-tags.outputs.list }}
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         id: push-builder
         with:
           context: .
@@ -247,12 +247,12 @@ jobs:
     defaults: {run: {working-directory: ./deploy/helm}}
     needs: [build-helm-chart, build-docker-image]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
-      - uses: gacts/github-slug@90cb2e060083838484af1bcaffe43131e7462d6d # v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+      - uses: gacts/github-slug@90cb2e060083838484af1bcaffe43131e7462d6d # v1.4.0
         id: slug
-      - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2.0.5
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: helm-chart
           path: deploy/helm
@@ -285,10 +285,10 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [build-docker-image, publish-helm-chart]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: gacts/github-slug@90cb2e060083838484af1bcaffe43131e7462d6d # v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: gacts/github-slug@90cb2e060083838484af1bcaffe43131e7462d6d # v1.4.0
         id: slug
-      - uses: gacts/add-to-release-notes@de6ab9f1d4ae21f8e1fa1db32fb8e6ca8ff8f3be # v1
+      - uses: gacts/add-to-release-notes@de6ab9f1d4ae21f8e1fa1db32fb8e6ca8ff8f3be # v1.1.0
         with:
           skip-if-contains: '## 🐋 Docker images'
           append: |
