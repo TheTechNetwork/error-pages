@@ -18,7 +18,7 @@ concurrency:
 jobs:
   gitleaks:
     name: Check for GitLeaks
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: {fetch-depth: 0}
@@ -26,7 +26,7 @@ jobs:
 
   chart-lint:
     name: Lint the chart
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     defaults: {run: {working-directory: ./deploy/helm}}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -37,20 +37,20 @@ jobs:
 
   go-lint:
     name: Run golangci-lint
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with: {go-version-file: go.mod}
       - run: go generate ./...
-      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
+      - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           # renovate: source=github-releases name=golangci/golangci-lint extractVersion=^(?<version>v.+)$
           version: v2.15.0
 
   go-test:
     name: Run unit tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
@@ -60,7 +60,7 @@ jobs:
 
   go-build:
     name: Compile the app
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       matrix:
@@ -107,7 +107,7 @@ jobs:
 
   build-docker-image:
     name: Build the docker image
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       matrix: {target: [builder, server]}
@@ -135,7 +135,7 @@ jobs:
 
   chart-install:
     name: Install the chart (kind)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [chart-lint, build-docker-image]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
