@@ -10,7 +10,7 @@ on:
 jobs:
   build-apps:
     name: Build the apps
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       matrix:
@@ -60,7 +60,7 @@ jobs:
 
   build-static-pages:
     name: Build the static pages
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
@@ -96,7 +96,7 @@ jobs:
 
   build-helm-chart:
     name: Build the Helm chart
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     defaults: {run: {working-directory: ./deploy/helm}}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -129,7 +129,7 @@ jobs:
 
   generate-checksums:
     name: Generate checksums.txt
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [build-apps, build-static-pages, build-helm-chart]
     steps:
       - uses: robinraju/release-downloader@28fc21f50d76778e7023361aa1f863e717d3d56f # v1
@@ -149,7 +149,7 @@ jobs:
 
   demo:
     name: Update the demo (GitHub Pages)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [build-static-pages]
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -163,7 +163,7 @@ jobs:
 
   build-docker-image:
     name: Build the docker image
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       packages: write
@@ -239,7 +239,7 @@ jobs:
 
   publish-helm-chart:
     name: Publish the Helm chart to OCI registry
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       packages: write
       contents: read
@@ -282,7 +282,7 @@ jobs:
 
   update-release-note:
     name: Update release note
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [build-docker-image, publish-helm-chart]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
