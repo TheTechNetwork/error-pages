@@ -1,7 +1,7 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
 # -✂- this stage is used to compile the application -------------------------------------------------------------------
-FROM docker.io/library/golang:1.27.4-alpine AS compile
+FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS compile
 
 # can be passed with any prefix (like `v1.2.3@GITHASH`), e.g.: `(podman|docker) build --build-arg "APP_VERSION=v1.2.3" .`
 ARG APP_VERSION="undefined@docker"
@@ -39,7 +39,7 @@ RUN set -x \
 
 # add super-lightweight HTTP checking tool to use it in the healthcheck
 # docs: https://github.com/tarampampam/microcheck
-COPY --from=ghcr.io/tarampampam/microcheck:1 /bin/httpcheck /tmp/rootfs/server/bin/httpcheck
+COPY --from=ghcr.io/tarampampam/microcheck:1@sha256:c9f79cd408626de7c10f2d487d67339f49adf0ba61dde96ede65343269db1f85 /bin/httpcheck /tmp/rootfs/server/bin/httpcheck
 
 # and prepare separate rootfs for the builder (plus generate static error pages)
 WORKDIR /tmp/rootfs/builder
